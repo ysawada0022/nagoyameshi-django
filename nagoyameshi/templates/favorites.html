@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}お気に入り{% endblock %}
+{% block content %}
+<!-- お気に入りの解除用モーダル -->
+<div class="modal fade" id="removeFavoriteModal" tabindex="-1" aria-labelledby="removeFavoriteModalLabel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="removeFavoriteModalLabel"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+            </div>
+            <div class="modal-footer">
+                <form action="" method="post" name="removeFavoriteForm">
+                    <input type="hidden" name="_token" value="mhWOfDip6ISr9CoRwG5Hpf63ovVvMu0BJzZ9r11t"> <input
+                        type="hidden" name="_method" value="delete"> <button type="submit"
+                        class="btn btn-danger text-white shadow-sm">解除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-10">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">お気に入り一覧</li>
+                </ol>
+            </nav>
+            <h1 class="mb-3 text-center">お気に入り一覧</h1>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">店舗名</th>
+                        <th scope="col">郵便番号</th>
+                        <th scope="col">住所</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for favorite in favorites %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'detail' pk=favorite.shop.pk %}">
+                                {{ favorite.shop.name }}
+                            </a>
+                        </td>
+                        <td>{{ favorite.shop.tel }}</td>
+                        <td>{{ favorite.shop.address }}</td>
+                        <td>
+                            <form action="{% url 'delete_favorite' pk=favorite.shop.pk %}" method="post" class="text-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="page" , value="favorites">
+                                <button type="submit" class="btn btn-secondary text-white shadow-sm w-50">解除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-center">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "admin_base.html" %}
+{% load humanize %}
+{% block title %}管理者メニュー{% endblock %}
+{% block content %}
+<div class="container py-4 nagoyameshi-container">
+    <div class="row justify-content-center">
+        <div class="col-2 admin-sidebar">
+            <div class="list-group">
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:index' %}">ホーム</a>
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:nagoyameshi_profile_changelist' %}" target="_blank">会員一覧</a>
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:nagoyameshi_shop_changelist' %}" target="_blank">店舗一覧</a>
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:nagoyameshi_category_changelist' %}" target="_blank">カテゴリ一覧</a>
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:nagoyameshi_company_changelist' %}" target="_blank">会社概要</a>
+                <a class="list-group-item list-group-item-action"
+                    href="{% url 'admin:nagoyameshi_terms_changelist' %}" target="_blank">利用規約</a>
+            </div>
+        </div>
+        <div class="col container">
+            <div class="row justify-content-center">
+                <div class="col-xxl-9 col-xl-10 col-lg-11">
+                    <div class="row row-cols-md-3 row-cols-2 g-3 mb-5">
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">総会員数</h5>
+                                    <p class="card-text">{{all_member_count|intcomma}}名</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">無料会員数</h5>
+                                    <p class="card-text">{{free_member_count|intcomma}}名</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">有料会員数</h5>
+                                    <p class="card-text">{{payed_member_count|intcomma}}名</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">店舗数</h5>
+                                    <p class="card-text">{{shop_count|intcomma}}件</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">総予約数</h5>
+                                    <p class="card-text">{{reserv_count|intcomma}}件</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">月間売上</h5>
+                                    <p class="card-text">{{monthly_sales|intcomma}}円</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

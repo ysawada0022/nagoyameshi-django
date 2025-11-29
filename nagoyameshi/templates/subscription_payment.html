@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}お支払方法{% endblock %}
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-5 col-lg-6 col-md-8">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">お支払い方法</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-3 text-center" id="test">お支払い方法</h1>
+
+            <div class="container mb-4">
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-3">
+                        <span class="fw-bold">カード種別</span>
+                    </div>
+
+                    <div class="col">
+                        <span>{{user.profile.stripe_card_brand}}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-3">
+                        <span class="fw-bold">カード名義人</span>
+                    </div>
+
+                    <div class="col">
+                        <span>{{user.profile.stripe_card_name}}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-3">
+                        <span class="fw-bold">カード番号</span>
+                    </div>
+
+                    <div class="col">
+                        <span>**** **** **** {{user.profile.stripe_card_no}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-danger card-error" id="card-error" role="alert">
+                <ul class="mb-0" id="error-list"></ul>
+            </div>
+
+            <form id="card-form" action="{% url 'subscription_payment_save' %}" method="post">
+                {% csrf_token %}
+                <input type="text" class="card-holder-name mb-3" name="card_name" placeholder="カード名義人" required>
+                <input type="text" class="card-holder-name mb-3" name="card_number" placeholder="カード番号" required pattern="[0-9]{16}" title="郵便番号は16桁の半角数字で入力してください。">
+                <div class="d-flex justify-content-center">
+                    <button type="submit" class="btn btn-primary text-white shadow-sm w-50">変更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.stripe.com/v3/"></script>
+<script src="{% static 'js/stripe2.js' %}"></script>
+{% endblock %}

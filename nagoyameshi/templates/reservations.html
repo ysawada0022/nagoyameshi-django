@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}予約一覧{% endblock %}
+{% block content %}
+<div class="modal fade" id="cancelReservationModal" tabindex="-1" aria-labelledby="cancelReservationModalLabel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelReservationModalLabel"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+            </div>
+            <div class="modal-footer">
+                <form action="" method="post" name="cancelReservationForm">
+                    <input type="hidden" name="_token" value="OAedA5FQCO3HQmH3gqsvtJQTljByTphQ7So0NFr7"> <input
+                        type="hidden" name="_method" value="delete"> <button type="submit"
+                        class="btn btn-danger text-white shadow-sm">削除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-10">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">予約一覧</li>
+                </ol>
+            </nav>
+            <h1 class="mb-3 text-center">予約一覧</h1>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">店舗名</th>
+                        <th scope="col">予約日時</th>
+                        <th scope="col">人数</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'detail' pk=reservation.shop.pk %}">
+                                {{reservation.shop.name}}
+                            </a>
+                        </td>
+                        <td>{{reservation.reserv_date}} {{reservation.reserv_time}}</td>
+                        <td>{{reservation.num_of_people}}名</td>
+                        <td>
+                            {% include 'reservations_delete.html' %}
+                            {% if today < reservation.reserv_date %}
+                            <a type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#delete-Modal-{{ reservation.pk }}">キャンセル</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-center">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

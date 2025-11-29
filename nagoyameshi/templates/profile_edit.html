@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}会員情報編集{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-5 col-lg-6 col-md-8">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'profile' %}">会員情報</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">会員情報編集</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-3 text-center">会員情報編集</h1>
+            <hr class="mb-4">
+
+            <form action="{% url 'save_profile' %}" method="post">
+                {% csrf_token %}
+                <div class="form-group row mb-3">
+                    <label for="name" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">氏名</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="name" name="name" value="{{user.username}}" required
+                            autocomplete="name" autofocus placeholder="侍 太郎" maxlength="150">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="kana" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">フリガナ</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="kana" name="kana" value="{{user.profile.username_kana}}" required
+                            pattern="\A[ァ-ヴー\s]+\z" title="フリガナは全角カタカナで入力してください。" placeholder="サムライ タロウ" maxlength="20">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="postal_code" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">郵便番号</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="post_code" name="post_code" value="{{user.profile.post_code}}"
+                            required pattern="[0-9]{7}" title="郵便番号は7桁の半角数字で入力してください。" maxlength="7"
+                            autocomplete="postal-code" placeholder="1010022">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="address" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">住所</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="address" name="address" value="{{user.profile.address}}"
+                            required placeholder="東京都千代田区神田練塀町300番地" maxlength="50">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="phone_number" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">電話番号</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="tel" class="form-control" id="tel" name="tel" value="{{user.profile.tel}}"
+                            required autocomplete="tel-national" minlength="10" maxlength="11"
+                            placeholder="09012345678">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="birthday" class="col-md-5 col-form-label text-md-left fw-bold">誕生日</label>
+
+                    <div class="col-md-7">
+                        {% if user.profile.birth_date is not None %}
+                        <input type="text" class="form-control" id="date-picker" name="birth_date" value="{{user.profile.birth_date}}">
+                        {% else %}
+                        <input type="text" class="form-control" id="date-picker" name="birth_date">
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="occupation" class="col-md-5 col-form-label text-md-left fw-bold">職業</label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="business" name="business" value="{{user.profile.business}}" placeholder="エンジニア" maxlength="20">
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="email" class="col-md-5 col-form-label text-md-left fw-bold">
+                        <div class="d-flex align-items-center">
+                            <span class="me-1">メールアドレス</span>
+                            <span class="badge bg-danger">必須</span>
+                        </div>
+                    </label>
+
+                    <div class="col-md-7">
+                        <input type="email" class="form-control" id="email" name="email" value="{{user.email}}"
+                            required autocomplete="email" placeholder="taro.samurai@example.com">
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="form-group d-flex justify-content-center">
+                    <button type="submit" class="btn btn-primary text-white shadow-sm w-50">更新</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
+<script>
+    flatpickr("#date-picker", {
+        locale: "ja",
+        dateFormat: "Y-m-d",
+    });
+</script>
+{% endblock %}

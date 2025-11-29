@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}店舗詳細{% endblock %}
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-10">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item"><a
+                            href="{% url 'restaurants' %}">店舗一覧</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">店舗詳細</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-2 text-center">{{ shop.name }}</h1>
+            <p class="text-center">
+                <span class="star-rating me-1" data-rate="{{shop.data_rate}}"></span>
+                {{ shop.stars_average }}（{{ shop.review_count }}件）
+            </p>
+
+            <ul class="nav nav-tabs mb-2">
+                <li class="nav-item">
+                    <a class="nav-link active bg-primary text-white" aria-current="page"
+                        href="{% url 'detail' pk=shop.pk %}">トップ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link link-dark"
+                        href="{% url 'reservations_create' pk=shop.pk %}">予約</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link link-dark"
+                        href="{% url 'reviews' pk=shop.pk %}">レビュー</a>
+                </li>
+            </ul>
+
+            <div class="mb-2">
+                <img src="{{ shop.img.url }}" class="w-100">
+            </div>
+
+            <div class="container">
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">店舗名</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.name }}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">説明</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.detail|linebreaksbr }}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">価格帯</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.budget_min|intcomma }}円～{{ shop.budget_max|intcomma }}円</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">郵便番号</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.tel }}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">住所</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.address }}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">営業時間</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.open_from }}～{{ shop.open_to }}</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">定休日</span>
+                    </div>
+                    <div class="col d-flex">
+                        <div>
+                            {{ shop.holiday }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-2 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">座席数</span>
+                    </div>
+                    <div class="col">
+                        <span>{{ shop.sheet_no }}席</span>
+                    </div>
+                </div>
+
+                <div class="row pb-2 mb-4 border-bottom">
+                    <div class="col-2">
+                        <span class="fw-bold">カテゴリ</span>
+                    </div>
+                    <div class="col d-flex">
+                        <div>
+                            {{ shop.category.name }} {{ shop.category2.name }} {{ shop.category3.name }}
+                        </div>
+                    </div>
+                </div>
+
+                {% if favorites == 0 %}
+                <form action="{% url 'add_favorite' pk=shop.pk %}" method="post" class="text-center">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary text-white shadow-sm w-50">♥ お気に入り追加</button>
+                </form>
+                {% else %}
+                <form action="{% url 'delete_favorite' pk=shop.pk %}" method="post" class="text-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="page" , value="detail">
+                    <button type="submit" class="btn btn-secondary text-white shadow-sm w-50">♥ お気に入り削除</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

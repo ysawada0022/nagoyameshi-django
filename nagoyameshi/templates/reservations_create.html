@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}予約{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-10">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'restaurants' %}">店舗一覧</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'detail' pk=shop.pk %}">店舗詳細</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">予約</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-2 text-center">{{ shop.name }}</h1>
+            <p class="text-center">
+                <span class="star-rating me-1" data-rate="{{shop.data_rate}}"></span>
+                {{ shop.stars_average }}（{{ shop.review_count }}件）
+            </p>
+
+            <ul class="nav nav-tabs mb-3">
+                <li class="nav-item">
+                    <a class="nav-link link-dark" href="{% url 'detail' pk=shop.pk %}">トップ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active bg-primary text-white" aria-current="page"
+                        href="{% url 'reservations_create' pk=shop.pk %}">予約</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link link-dark" href="{% url 'reviews' pk=shop.pk %}">レビュー</a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{% url 'reservation_save' pk=shop.pk %}" name="reservation_form">
+                {% csrf_token %}
+
+                <input type="hidden" name="restaurant_id" value="{{ shop.id }}">
+                <div class="form-group row mb-3">
+                    <label for="date-picker" class="col-md-5 col-form-label text-md-left fw-bold">予約日 <span class="badge bg-danger">必須</span></label>
+
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" id="date-picker" name="reservation_date" data-id="{{ shop.holiday }}" placeholder="予約日を選択してください" required>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label for="reservation_time" class="col-md-5 col-form-label text-md-left fw-bold">時間 <span class="badge bg-danger">必須</span></label>
+
+                    <div class="col-md-7">
+                        <select class="form-control form-select" id="reservation_time" name="reservation_time" required>
+                            <option value="" hidden>予約時間を選択してください</option>
+                            {% for time in times %}
+                            <option value={{time}}>{{time}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-4">
+                    <label for="number_of_people" class="col-md-5 col-form-label text-md-left fw-bold">人数 <span class="badge bg-danger">必須</span></label>
+
+                    <div class="col-md-7">
+                        <select class="form-select" id="number_of_people" name="number_of_people" required>
+                            <option value="" hidden>予約人数を選択してください</option>
+                            {% for seat in seats %}
+                            <option value="{{seat}}">{{seat}}名</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group d-flex justify-content-center mb-4">
+                    <button type="submit" class="btn btn-primary text-white shadow-sm w-50" id="reservation-button">予約する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
+<script src="{% static 'js/script.js' %}"></script>
+{% endblock %}

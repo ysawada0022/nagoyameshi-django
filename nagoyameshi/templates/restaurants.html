@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}店舗一覧{% endblock %}
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                <li class="breadcrumb-item active" aria-current="page">店舗一覧</li>
+            </ol>
+        </nav>
+
+        <div class="col-xl-3 col-lg-4 col-md-12">
+            <form method="GET" action="{% url 'restaurants' %}" class="w-100 mb-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="店舗名・エリア・カテゴリ" name="keyword" value="{{ request.GET.keyword }}">
+                    <button type="submit" class="btn btn-primary text-white shadow-sm">検索</button>
+                </div>
+            </form>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    カテゴリから探す
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{% url 'restaurants' %}" class="w-100">
+                        <div class="form-group mb-3">
+                            <select class="form-control form-select" name="category_id" required>
+                                <option value="" hidden>選択してください</option>
+                                {% for category in categories %}
+                                {% if category.id == category_id %}
+                                <option value="{{ category.id }}" selected>{{ category.name }}</option>
+                                {% else %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary text-white shadow-sm w-100">検索</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    予算から探す
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{% url 'restaurants' %}" class="w-100">
+                        <div class="form-group mb-3">
+                            <select class="form-control form-select" name="price" required>
+                                <option value="" hidden>選択してください</option>
+                                {% for price in prices %}
+                                {% if sprice == price %}
+                                <option value="{{ price }}" selected>{{ price|intcomma }}円</option>
+                                {% else %}
+                                <option value="{{ price }}">{{ price|intcomma }}円</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary text-white shadow-sm w-100">検索</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="d-flex justify-content-between flex-wrap">
+                <p class="fs-5 mb-3">
+                    {{ shops|length }}件の店舗が見つかりました
+                    <span class="fs-6">
+                    </span>
+                </p>
+                <form method="GET" action="{% url 'restaurants' %}" class="mb-3 sort-box">
+                    {% if category_id %}
+                    <input type="hidden" name="category_id" value="{{category_id}}">
+                    {% endif %}
+                    {% if sprice %}
+                    <input type="hidden" name="price" value="{{sprice}}">
+                    {% endif %}
+                    <input type="hidden" name="keyword" value="{{ request.GET.keyword }}">
+                    <select class="form-select form-select-sm" name="select_sort" aria-label=".form-select-sm example"
+                        onChange="this.form.submit();">
+                        {% for key, value in sort_order.items %}
+                        {% if selected_sort == key %}
+                        <option value="{{ key }}" selected>{{ value }}</option>
+                        {% else %}
+                        <option value="{{ key }}">{{ value }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            {% for shop in shops %}
+            <div class="mb-3">
+                <a href="{% url 'detail' pk=shop.pk %}" class="link-dark card-link">
+                    <div class="card h-100">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="{{ shop.img.url }}" class="card-img-top horizontal-card-image">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h3 class="card-title">{{ shop.name }}</h3>
+                                    <div class="col d-flex text-secondary">
+                                        <div>
+                                            {{ shop.category.name }} {{ shop.category2.name }} {{ shop.category3.name }}
+                                        </div>
+                                    </div>
+                                    <hr class="my-2">
+                                    <p class="mb-1">
+                                        <span class="star-rating me-1" data-rate="{{ shop.data_rate }}"></span>
+                                        {{ shop.stars_average }}（{{ shop.review_count }}件）
+                                    </p>
+                                    <div class="mb-1">
+                                        <span>{{ shop.budget_min|intcomma }}円～{{ shop.budget_max|intcomma }}円</span>
+                                    </div>
+                                    <p class="card-text">{{ shop.detail|linebreaksbr }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-center">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

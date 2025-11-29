@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}レビュー{% endblock %}
+{% block content %}
+<div class="container nagoyameshi-container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-10">
+            <nav class="my-3" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'top' %}">ホーム</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'restaurants' %}">店舗一覧</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'detail' pk=shop.pk %}">店舗詳細</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">レビュー</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-2 text-center">{{ shop.name }}</h1>
+            <!-- 星評価のアイコンは0.5刻みにし、数値は小数点第3位以下を四捨五入する（小数点第2位まで表示する） -->
+            <p class="text-center">
+                <span class="star-rating me-1" data-rate="{{shop.data_rate}}"></span>
+                {{ shop.stars_average }}（{{ shop.review_count }}件）
+            </p>
+
+            <ul class="nav nav-tabs mb-3">
+                <li class="nav-item">
+                    <a class="nav-link link-dark" href="{% url 'detail' pk=shop.pk %}">トップ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link link-dark" href="{% url 'reservations_create' pk=shop.pk %}">予約</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active bg-primary text-white" aria-current="page"
+                        href="{% url 'reviews' pk=shop.pk %}">レビュー</a>
+                </li>
+            </ul>
+
+            {% if user.profile.user_type == 'free' %}
+            {% for review in reviews|slice:":3" %}
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between">
+                    <div>
+                        {{ review.user }}
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><span class="star-rating" data-rate="{{ review.stars }}"></span></li>
+                    <li class="list-group-item">
+                        {{ review.comment|linebreaksbr }}</li>
+                </ul>
+            </div>
+            {% endfor %}
+            {% else %}
+            {% for review in reviews %}
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between">
+                    <div>
+                        {{ review.user }}
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><span class="star-rating" data-rate="{{ review.stars }}"></span></li>
+                    <li class="list-group-item">
+                        {{ review.comment|linebreaksbr }}</li>
+                </ul>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- 有料プランに登録していれば表示する -->
+            <div class="d-flex justify-content-center">
+            </div>
+
+            <!-- 有料プランに登録しておらず、レビュー数が3件を超えていれば表示する -->
+            {% if reviews.count > 3 and user.profile.user_type == 'free' %}
+            <div class="text-center">
+                <p>レビューを全件表示するには<a href="{% url 'subscription' %}">有料プランへの登録</a>が必要です。</p>
+            </div>
+            {% endif %}
+
+            <!-- 有料プランに登録しており、レビューを投稿済みでなければ表示する -->
+            {% if user.profile.user_type == 'payed' %}
+            <div class="text-center mt-3">
+                <a href="{% url 'reviews_create' pk=shop.pk %}"
+                    class="btn btn-primary text-white shadow-sm w-50">レビューを投稿する</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
