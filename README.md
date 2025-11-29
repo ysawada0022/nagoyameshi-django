@@ -1,0 +1,1 @@
+# nagoyameshi-django
